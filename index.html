@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signals &amp; Systems Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf6f9;--surface:#fff;--surface2:#fef0f5;--border:#f0d8e4;--border2:#e2b8ce;--text:#2a1a22;--muted:#9a7a88;--hint:#caaabb;--pink:#e8568a;--pink-light:#f9c8dc;--pink-dim:rgba(232,86,138,0.08);--blue:#6366f1;--blue-dim:rgba(99,102,241,0.08);--teal:#0d9488;--teal-dim:rgba(13,148,136,0.08);--amber:#d97706;--serif:'Instrument Serif',Georgia,serif;--sans:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:14px;--rsm:8px;--ax:rgba(42,26,34,.07);--axt:rgba(42,26,34,.28);--navbg:rgba(253,246,249,.9);}
+html[data-theme=dark]{--bg:#060c18;--surface:#0d1627;--surface2:#091020;--border:#172640;--border2:#1f3555;--text:#d8eaf8;--muted:#6b96bb;--hint:#304d6d;--pink:#7db8f5;--pink-light:#1e3d65;--pink-dim:rgba(125,184,245,0.1);--blue:#93c5fd;--blue-dim:rgba(147,197,253,0.09);--teal:#5eead4;--teal-dim:rgba(94,234,212,0.08);--amber:#fbbf24;--ax:rgba(216,234,248,.055);--axt:rgba(216,234,248,.28);--navbg:rgba(6,12,24,.88);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh;transition:background .3s,color .3s;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;transition:opacity .3s;}
+html:not([data-theme=dark]) body::before{background:radial-gradient(ellipse 70% 50% at 5% 0%,rgba(244,114,182,.13) 0%,transparent 55%),radial-gradient(ellipse 50% 40% at 95% 100%,rgba(232,86,138,.09) 0%,transparent 55%),radial-gradient(ellipse 60% 60% at 50% 50%,rgba(255,255,255,.5) 0%,transparent 70%);}
+html[data-theme=dark] body::before{background:radial-gradient(ellipse 70% 55% at 10% 0%,rgba(29,78,160,.28) 0%,transparent 55%),radial-gradient(ellipse 55% 45% at 90% 100%,rgba(14,48,110,.22) 0%,transparent 55%),radial-gradient(ellipse 50% 50% at 50% 50%,rgba(125,184,245,.04) 0%,transparent 65%);}
+.wrap{position:relative;z-index:1;}
+.card,.panel,.plots,.pc,.callout,.nc{transition:background .3s,border-color .3s;}
+input[type=text],input[type=number]{transition:border-color .2s,background .3s,color .3s;}
+.pb{transition:border-color .15s,background .15s;}
+nav{position:sticky;top:0;z-index:100;background:var(--navbg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;transition:background .3s,border-color .3s;}
+.brand{font-family:var(--serif);font-size:1.05rem;font-style:italic;color:var(--pink);padding:1rem 1.4rem 1rem 0;border-right:1px solid var(--border);margin-right:1rem;white-space:nowrap;transition:color .3s;}
+.tabs{display:flex;overflow-x:auto;flex:1;}
+.tab{font-size:.8rem;font-weight:500;color:var(--muted);padding:.9rem 1rem;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .2s,border-color .2s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--pink);border-bottom-color:var(--pink);}
+.theme-btn{margin-left:auto;flex-shrink:0;display:flex;align-items:center;gap:7px;padding:.42rem .8rem;border:1px solid var(--border);border-radius:99px;background:var(--surface2);cursor:pointer;font-family:var(--mono);font-size:.65rem;color:var(--muted);transition:border-color .2s,background .2s,color .2s;white-space:nowrap;}
+.theme-btn:hover{border-color:var(--border2);color:var(--text);}
+.theme-icon{width:14px;height:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sun-icon,.moon-icon{width:14px;height:14px;}
+html:not([data-theme=dark]) .moon-icon{display:none;}
+html[data-theme=dark] .sun-icon{display:none;}
+.page{display:none;max-width:1080px;margin:0 auto;padding:2.5rem 1.75rem 5rem;}
+.page.active{display:block;}
+.hero{margin-bottom:2rem;}
+.eyebrow{font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--hint);margin-bottom:.5rem;}
+h1{font-family:var(--serif);font-size:2.1rem;font-weight:400;line-height:1.2;color:var(--text);margin-bottom:.45rem;}
+h1 em{color:var(--pink);font-style:italic;}
+.sub{font-size:1rem;color:var(--muted);max-width:560px;line-height:1.75;}
+.stitle{display:flex;align-items:center;gap:1rem;margin:2rem 0 1.1rem;}
+.stitle h2{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--hint);white-space:nowrap;}
+.stitle::after{content:'';flex:1;height:1px;background:var(--border);}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-bottom:1.3rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem 1.2rem;}
+.cico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.65rem;font-family:var(--mono);font-size:.7rem;font-weight:500;}
+.card h3{font-size:.92rem;font-weight:500;margin-bottom:.28rem;}
+.card p{font-size:.82rem;color:var(--muted);line-height:1.62;}
+.card .f{font-family:var(--mono);font-size:.7rem;background:var(--surface2);border-left:2px solid var(--pink-light);padding:.32rem .6rem;border-radius:0 5px 5px 0;margin-top:.55rem;color:var(--pink);}
+.callout{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--pink);border-radius:0 var(--rsm) var(--rsm) 0;padding:.75rem .95rem;margin:.9rem 0;font-size:.86rem;line-height:1.7;color:var(--muted);}
+.callout strong{color:var(--text);font-weight:500;}
+.callout.teal{border-left-color:var(--teal);}
+.callout.blue{border-left-color:var(--blue);}
+.lab{display:grid;grid-template-columns:252px 1fr;gap:1.1rem;align-items:start;}
+@media(max-width:700px){.lab{grid-template-columns:1fr;}}
+.side{display:flex;flex-direction:column;gap:.85rem;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:.95rem 1.05rem;}
+.plbl{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--hint);margin-bottom:.65rem;}
+.pb{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:.48rem .75rem;cursor:pointer;text-align:left;color:var(--text);margin-bottom:4px;transition:border-color .15s,background .15s;display:flex;flex-direction:column;gap:1px;}
+.pb:last-child{margin-bottom:0;}
+.pb .pn{font-size:.83rem;font-weight:500;}
+.pb .ps{font-family:var(--mono);font-size:.6rem;color:var(--hint);}
+.pb:hover{border-color:var(--border2);background:var(--surface2);}
+.pb.on{border-color:var(--pink);background:var(--pink-dim);}
+.pb.on .pn{color:var(--pink);}
+label{display:block;font-size:.7rem;color:var(--muted);margin-bottom:3px;font-family:var(--mono);}
+input[type=text],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:.4rem .62rem;color:var(--text);font-family:var(--mono);font-size:.7rem;outline:none;transition:border-color .2s;}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--pink);}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px;}
+.mb7{margin-bottom:7px;}
+.btn{width:100%;background:var(--pink);color:#fff;border:none;border-radius:var(--rsm);padding:.5rem;font-family:var(--mono);font-size:.7rem;font-weight:500;cursor:pointer;transition:opacity .15s,transform .1s;}
+.btn:hover{opacity:.85;}
+.btn:active{transform:scale(.98);}
+.err{color:#e11d48;font-size:.66rem;font-family:var(--mono);margin-top:3px;min-height:13px;}
+.srow{display:flex;align-items:center;gap:7px;margin:4px 0;}
+.srow label{min-width:62px;margin:0;}
+input[type=range]{flex:1;accent-color:var(--pink);cursor:pointer;}
+.sval{font-family:var(--mono);font-size:.7rem;color:var(--pink);min-width:26px;text-align:right;}
+.crow{display:flex;align-items:center;gap:7px;margin:3px 0;}
+.crow label{flex:1;margin:0;font-size:.7rem;}
+input[type=color]{width:26px;height:20px;border-radius:4px;border:1px solid var(--border);cursor:pointer;padding:1px;background:none;}
+.plots{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.pc{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);}
+.pc:last-child{border-bottom:none;}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.pt{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--hint);}
+.pp{font-family:var(--mono);font-size:.6rem;padding:2px 8px;border-radius:99px;background:var(--pink-dim);color:var(--pink);}
+canvas{display:block;width:100%;}
+.leg{display:flex;gap:11px;flex-wrap:wrap;margin-top:4px;}
+.li{display:flex;align-items:center;gap:4px;font-size:.7rem;color:var(--muted);}
+.ll{width:16px;height:2px;border-radius:2px;}
+.steps{display:flex;border-bottom:1px solid var(--border);margin-bottom:.9rem;overflow-x:auto;}
+.st{display:flex;align-items:center;gap:6px;padding:.6rem .9rem;cursor:pointer;font-size:.8rem;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .2s,border-color .2s;}
+.st:hover{color:var(--text);}
+.st.on{color:var(--pink);border-bottom-color:var(--pink);}
+.sn{width:19px;height:19px;border-radius:50%;font-family:var(--mono);font-size:.58rem;font-weight:500;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.st.on .sn{background:var(--pink);border-color:var(--pink);color:#fff;}
+.ncards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;margin-top:1.3rem;}
+.nc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem 1.3rem;cursor:pointer;transition:border-color .2s,transform .15s;}
+.nc:hover{transform:translateY(-2px);border-color:var(--border2);}
+.nc h3{font-size:.95rem;font-weight:500;margin-bottom:.25rem;}
+.nc p{font-size:.8rem;color:var(--muted);line-height:1.6;}
+.nc .arr{font-size:.78rem;color:var(--pink);margin-top:.55rem;font-weight:500;}
+.trfml{font-family:var(--mono);font-size:.76rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);padding:.4rem .75rem;color:var(--pink);margin-top:7px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">S&amp;S Explorer</div>
+  <div class="tabs">
+    <div class="tab active" onclick="go('home')">Home</div>
+    <div class="tab" onclick="go('fourier')">Fourier Series</div>
+    <div class="tab" onclick="go('convolution')">Convolution</div>
+    <div class="tab" onclick="go('transforms')">Signal Transforms</div>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">
+    <span class="theme-icon">
+      <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </span>
+    <span id="theme-label">Dark mode</span>
+  </button>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="hero" style="padding-top:.4rem;">
+    <div class="eyebrow">B.Tech CSE &middot; Interactive Learning</div>
+    <h1>Understand<br><em>Signals &amp; Systems</em><br>visually.</h1>
+    <p class="sub">No scary equations first. We start with real-world analogies, show you what things look like, then let you explore with sliders and your own inputs.</p>
+  </div>
+  <div class="callout"><strong>New here?</strong> Read the intro below, then pick a topic from the cards at the bottom. Each section explains the idea in plain English before showing any maths.</div>
+
+  <div class="stitle"><h2>What is a signal?</h2></div>
+  <p style="color:var(--muted);max-width:640px;margin-bottom:1.1rem;">A <strong style="color:var(--text)">signal</strong> is any quantity that carries information as it changes over time (or space). Your voice, a heartbeat, the brightness in a photo — all signals. Mathematically, a signal is just a function.</p>
+  <div class="cgrid">
+    <div class="card"><div class="cico" style="background:var(--pink-dim);color:var(--pink);">CT</div><h3>Continuous-time</h3><p>Defined for every instant of time. Like audio — a smooth, unbroken wave. Written as x(t).</p><div class="f">x(t),  t ∈ ℝ</div></div>
+    <div class="card"><div class="cico" style="background:var(--blue-dim);color:var(--blue);">DT</div><h3>Discrete-time</h3><p>Defined only at specific time steps — what you get when a computer samples an analogue signal.</p><div class="f">x[n] = x(n · Tₛ)</div></div>
+    <div class="card"><div class="cico" style="background:var(--teal-dim);color:var(--teal);">∿</div><h3>Periodic</h3><p>Repeats every T seconds. A sine wave, heartbeat, AC power — all periodic. T is the shortest repeat period.</p><div class="f">x(t + T) = x(t)</div></div>
+    <div class="card"><div class="cico" style="background:rgba(217,119,6,.08);color:var(--amber);">E</div><h3>Energy vs Power</h3><p>A pulse has finite energy (E &lt; ∞). A continuous sine has finite average power (P &lt; ∞) instead.</p><div class="f">E = ∫ |x(t)|² dt</div></div>
+  </div>
+
+  <div class="stitle"><h2>What is a system?</h2></div>
+  <p style="color:var(--muted);max-width:640px;margin-bottom:1.1rem;">A <strong style="color:var(--text)">system</strong> takes an input signal and produces an output signal. An amplifier, a reverb, a room full of echoes — all systems. The most powerful class is <strong style="color:var(--text)">LTI</strong> (Linear + Time-Invariant) — fully described by one thing: its impulse response h(t).</p>
+  <div class="cgrid">
+    <div class="card"><div class="cico" style="background:var(--pink-dim);color:var(--pink);">L</div><h3>Linearity</h3><p>Double the input → double the output. Mix of inputs → mix of outputs. This is the superposition principle.</p><div class="f">T[ax₁ + bx₂] = aT[x₁] + bT[x₂]</div></div>
+    <div class="card"><div class="cico" style="background:var(--blue-dim);color:var(--blue);">TI</div><h3>Time-invariance</h3><p>Delay the input → same output, just delayed. The system behaves identically regardless of when you use it.</p><div class="f">y(t − t₀) = T[x(t − t₀)]</div></div>
+    <div class="card"><div class="cico" style="background:var(--teal-dim);color:var(--teal);">h(t)</div><h3>Impulse response</h3><p>Feed a perfect spike into an LTI system — the output is h(t). Know h(t) → know everything about the system.</p><div class="f">h(t) = T[δ(t)]</div></div>
+    <div class="card"><div class="cico" style="background:rgba(217,119,6,.08);color:var(--amber);">∗</div><h3>Convolution</h3><p>To find any LTI system's output for any input: convolve x(t) with h(t). One operation, all the answers.</p><div class="f">y(t) = x(t) ∗ h(t)</div></div>
+  </div>
+
+  <div class="stitle"><h2>Pick a topic</h2></div>
+  <div class="ncards">
+    <div class="nc" onclick="go('fourier')" style="border-color:var(--pink-light);"><h3>Fourier Series</h3><p>See how any repeating signal is built from stacked sine waves — and how adding more improves the match.</p><div class="arr">Explore →</div></div>
+    <div class="nc" onclick="go('convolution')" style="border-color:#c7d2fe;"><h3>Convolution</h3><p>Watch the flip-slide-multiply-sum operation live. Enter your own signals and see the output instantly.</p><div class="arr" style="color:var(--blue);">Explore →</div></div>
+    <div class="nc" onclick="go('transforms')" style="border-color:#99f6e4;"><h3>Signal Transforms</h3><p>Shift, scale, flip, and stretch signals with sliders. Understand the operations behind convolution.</p><div class="arr" style="color:var(--teal);">Explore →</div></div>
+  </div>
+</div>
+
+<!-- FOURIER -->
+<div class="page" id="page-fourier">
+  <div class="hero"><div class="eyebrow">Section 01</div><h1><em>Fourier Series</em></h1><p class="sub">Any repeating signal can be built by adding sine waves at the right frequencies. More sine waves = better approximation of the original shape.</p></div>
+  <div class="callout"><strong>Think of it like mixing paint.</strong> Any colour = mix of red, green, blue in the right amounts. Fourier series does the same for signals — any periodic shape is a mix of sine waves at specific frequencies and amplitudes.</div>
+  <div class="cgrid" style="margin:1.3rem 0;">
+    <div class="card"><h3>The formula</h3><p>Any periodic signal x(t) with period T equals an infinite sum of harmonically related sinusoids.</p><div class="f">x(t) = Σ Cₙ · e^(j·2πnt/T)</div></div>
+    <div class="card"><h3>Coefficients Cₙ</h3><p>Each Cₙ = how much of frequency n is in the signal. Big |Cₙ| = that frequency strongly present.</p><div class="f">Cₙ = (1/T)∫ x(t)e^(−j2πnt/T)dt</div></div>
+    <div class="card"><h3>Why does it work?</h3><p>Sine waves at different frequencies are mathematically independent — they don't interfere with each other. This makes them a perfect "building block" basis for any periodic shape.</p><div class="f">orthogonality: ∫ sin(mω₀t)·sin(nω₀t) dt = 0, m≠n</div></div>
+  </div>
+  <div class="stitle"><h2>Try it yourself</h2></div>
+  <div class="lab">
+    <div class="side">
+      <div class="panel"><div class="plbl">Choose a signal</div><div id="fp"></div></div>
+      <div class="panel">
+        <div class="plbl">Or type your own (use t)</div>
+        <div class="mb7"><input type="text" id="fexpr" placeholder="e.g. (t%1)<0.5?1:-1"></div>
+        <div class="r2"><div><label>Period T</label><input type="number" id="fT" value="2" step="0.5" min="0.5"></div><div><label>Harmonics N</label><input type="number" id="fN" value="15" step="2" min="1" max="99"></div></div>
+        <button class="btn" onclick="doF()">Compute</button>
+        <div class="err" id="ferr"></div>
+      </div>
+      <div class="panel"><div class="plbl">Harmonic count N</div><div class="srow"><label>N =</label><input type="range" id="fsld" min="1" max="99" step="2" value="15" oninput="onFS()"><span class="sval" id="fsv">15</span></div></div>
+      <div class="panel">
+        <div class="plbl">Plot colours</div>
+        <div class="crow"><label>Fourier sum</label><input type="color" id="fc1" value="#e8568a" oninput="renderF()"></div>
+        <div class="crow"><label>Ideal signal</label><input type="color" id="fc2" value="#f9c8dc" oninput="renderF()"></div>
+        <div class="crow"><label>Spectrum bars</label><input type="color" id="fc3" value="#6366f1" oninput="renderF()"></div>
+      </div>
+      <div class="panel"><div class="plbl">About this signal</div><div id="fabt" style="font-size:.8rem;color:var(--muted);line-height:1.68;"></div></div>
+    </div>
+    <div class="plots">
+      <div class="pc"><div class="ph"><span class="pt">Time domain — Fourier sum vs ideal</span><span class="pp" id="fpill">N = 15</span></div><canvas id="fc" height="185"></canvas><div class="leg"><div class="li"><div class="ll" id="lf1" style="background:#e8568a"></div>Fourier sum</div><div class="li"><div class="ll" id="lf2" style="background:#f9c8dc"></div>Ideal</div></div></div>
+      <div class="pc"><div class="ph"><span class="pt">Magnitude spectrum — |Cₙ|</span></div><canvas id="fsp" height="140"></canvas></div>
+      <div class="pc"><div class="ph"><span class="pt">Phase spectrum — ∠Cₙ</span></div><canvas id="fph" height="110"></canvas></div>
+    </div>
+  </div>
+  <div class="callout teal" style="margin-top:1.3rem;"><strong>Try this:</strong> Pick "Square wave" and drag N from 1 to 51. Watch the corners get sharper as more odd harmonics are added. Then try the sawtooth — notice it uses all harmonics, not just odd ones, so it converges differently.</div>
+</div>
+
+<!-- CONVOLUTION -->
+<div class="page" id="page-convolution">
+  <div class="hero"><div class="eyebrow">Section 02</div><h1><em>Convolution</em></h1><p class="sub">The output of any LTI system = convolution of input with impulse response. One operation that explains audio reverb, image blurring, and every filter you'll ever design.</p></div>
+  <div class="callout"><strong>The concert hall analogy.</strong> You clap once — the hall "remembers" it and lets it echo and fade. That fading pattern is h(t). If you speak continuously, each sound leaves its own fading echo, and all those echoes mix together. That mixing is exactly what convolution computes.</div>
+  <div class="cgrid" style="margin:1.3rem 0;">
+    <div class="card"><h3>The formula</h3><p>Flip h, slide it across x, multiply at each point, and sum. Do this for every time position.</p><div class="f">y(t) = ∫ x(τ) · h(t−τ) dτ</div></div>
+    <div class="card"><h3>Four steps</h3><p>① Flip h(τ) → h(−τ) &nbsp; ② Shift → h(t−τ) &nbsp; ③ Multiply with x(τ) &nbsp; ④ Sum the product</p><div class="f">y(t) = x(t) ∗ h(t)</div></div>
+    <div class="card"><h3>Frequency shortcut</h3><p>Convolution in time = multiplication in frequency. This is why engineers design filters in the frequency domain.</p><div class="f">Y(f) = X(f) · H(f)</div></div>
+  </div>
+  <div class="steps" id="csteps">
+    <div class="st on" onclick="cStp(0)"><span class="sn">1</span>Load signals</div>
+    <div class="st" onclick="cStp(1)"><span class="sn">2</span>Flip h</div>
+    <div class="st" onclick="cStp(2)"><span class="sn">3</span>Slide &amp; multiply</div>
+    <div class="st" onclick="cStp(3)"><span class="sn">4</span>See output</div>
+  </div>
+  <div class="callout" id="chint" style="margin-bottom:1.1rem;"><strong>Step 1.</strong> x(t) is your input signal. h(t) is the impulse response — how the system reacts to a single spike. Together they fully define the output.</div>
+  <div class="lab">
+    <div class="side">
+      <div class="panel"><div class="plbl">Preset signal pairs</div><div id="cp"></div></div>
+      <div class="panel">
+        <div class="plbl">Enter your own</div>
+        <div class="mb7"><label>x(t)</label><input type="text" id="cx" placeholder="e.g. +(t>=0)*(t<=2)"></div>
+        <div class="mb7"><label>h(t)</label><input type="text" id="ch" placeholder="e.g. Math.exp(-t)*(t>=0)"></div>
+        <div class="r2"><div><label>t start</label><input type="number" id="ct0" value="-1"></div><div><label>t end</label><input type="number" id="ct1" value="7"></div></div>
+        <button class="btn" onclick="doC()">Convolve</button>
+        <div class="err" id="cerr"></div>
+        <div style="margin-top:6px;font-size:.62rem;color:var(--hint);font-family:var(--mono);line-height:1.9;">rect(t,a,b) · step(t) · expf(a,t)<br>sinf(f,t) · cosf(f,t)</div>
+      </div>
+      <div class="panel"><div class="plbl">Slide position n₀</div><div class="srow"><label>n₀ =</label><input type="range" id="csld" min="0" max="100" value="30" oninput="onCS()"><span class="sval" id="csv">—</span></div><p style="font-size:.72rem;color:var(--muted);margin-top:5px;line-height:1.6;">Drag to sweep h(n₀−τ) across x(τ). The shaded area = their product. Its total = y(n₀).</p></div>
+      <div class="panel">
+        <div class="plbl">Plot colours</div>
+        <div class="crow"><label>x(t)</label><input type="color" id="ccx" value="#6366f1" oninput="rdC()"></div>
+        <div class="crow"><label>h(t)</label><input type="color" id="cch" value="#e8568a" oninput="rdC()"></div>
+        <div class="crow"><label>y(t) output</label><input type="color" id="ccy" value="#0d9488" oninput="rdC()"></div>
+        <div class="crow"><label>Product area</label><input type="color" id="ccp" value="#f59e0b" oninput="rdC()"></div>
+      </div>
+    </div>
+    <div class="plots">
+      <div class="pc"><div class="ph"><span class="pt">x(t) and h(t)</span></div><canvas id="cxh" height="140"></canvas><div class="leg"><div class="li"><div class="ll" id="lcx" style="background:#6366f1"></div>x(t)</div><div class="li"><div class="ll" id="lch" style="background:#e8568a"></div>h(t)</div></div></div>
+      <div class="pc"><div class="ph"><span class="pt">Slide view — h(n₀−τ) sweeping x(τ)</span><span class="pp" id="cpill">n₀ = —</span></div><canvas id="csv2" height="150"></canvas><div class="leg"><div class="li"><div class="ll" id="lsx" style="background:#6366f1"></div>x(τ)</div><div class="li"><div class="ll" id="lsh" style="background:#e8568a"></div>h(n₀−τ)</div><div class="li"><div class="ll" style="background:#f59e0b"></div>product</div></div></div>
+      <div class="pc"><div class="ph"><span class="pt">y(t) = x(t) ∗ h(t)</span></div><canvas id="cy" height="140"></canvas><div class="leg"><div class="li"><div class="ll" id="lcy" style="background:#0d9488"></div>y(t) output</div></div></div>
+    </div>
+  </div>
+  <div class="callout blue" style="margin-top:1.3rem;"><strong>Try this:</strong> Pick "Rect ∗ Exp decay". Slowly drag the n₀ slider left to right. Watch the flipped exponential sweep over the rectangle — the yellow overlap area at each position is y(n₀). Together they trace out the full output.</div>
+</div>
+
+<!-- TRANSFORMS -->
+<div class="page" id="page-transforms">
+  <div class="hero"><div class="eyebrow">Section 03</div><h1><em>Signal Transformations</em></h1><p class="sub">Signals can be shifted, flipped, stretched, or scaled. These operations show up everywhere — especially in convolution's "flip and slide" steps.</p></div>
+  <div class="cgrid" style="margin:1.3rem 0;">
+    <div class="card"><h3>Time shift</h3><p>x(t − t₀) moves the signal right by t₀. The shape is completely unchanged — just relocated in time.</p><div class="f">x(t) → x(t − t₀)</div></div>
+    <div class="card"><h3>Amplitude scale</h3><p>Multiply by A to make the signal taller or shorter. Negative A flips it upside down as well.</p><div class="f">x(t) → A · x(t)</div></div>
+    <div class="card"><h3>Time scale</h3><p>x(at): a &gt; 1 compresses (speeds up), a &lt; 1 stretches (slows down). Compression = higher frequency content.</p><div class="f">x(t) → x(a · t)</div></div>
+    <div class="card"><h3>Time reversal</h3><p>x(−t) flips the signal around t = 0. This is literally the "flip" step in convolution — now you can see why.</p><div class="f">x(t) → x(−t)</div></div>
+  </div>
+  <div class="stitle"><h2>Experiment</h2></div>
+  <div class="lab">
+    <div class="side">
+      <div class="panel"><div class="plbl">Base signal</div><div id="trp"></div></div>
+      <div class="panel"><div class="plbl">Or enter your own</div><div class="mb7"><input type="text" id="trexpr" placeholder="e.g. Math.exp(-t*t)"></div><button class="btn" onclick="doTrC()">Apply</button></div>
+      <div class="panel">
+        <div class="plbl">Controls</div>
+        <div class="srow"><label>Shift t₀</label><input type="range" id="trsh" min="-3" max="3" value="0" step="0.1" oninput="renderTr()"><span class="sval" id="trshv">0</span></div>
+        <div class="srow"><label>Amplitude A</label><input type="range" id="tram" min="-3" max="3" value="1" step="0.1" oninput="renderTr()"><span class="sval" id="tramv">1</span></div>
+        <div class="srow"><label>Time scale a</label><input type="range" id="trsc" min="0.2" max="3" value="1" step="0.05" oninput="renderTr()"><span class="sval" id="trscv">1</span></div>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.76rem;color:var(--muted);margin-top:7px;"><input type="checkbox" id="trrev" onchange="renderTr()" style="width:auto;accent-color:var(--pink);">Time reversal x(−t)</label>
+        <div class="trfml" id="treq">y(t) = 1 · x(1·t − 0)</div>
+      </div>
+      <div class="panel"><div class="plbl">Colours</div><div class="crow"><label>Original x(t)</label><input type="color" id="tc1" value="#d1c4e9" oninput="renderTr()"></div><div class="crow"><label>Transformed y(t)</label><input type="color" id="tc2" value="#e8568a" oninput="renderTr()"></div></div>
+    </div>
+    <div class="plots">
+      <div class="pc"><div class="ph"><span class="pt">Original x(t)</span></div><canvas id="tro" height="160"></canvas></div>
+      <div class="pc"><div class="ph"><span class="pt">Transformed y(t)</span><span class="pp" id="trpill">y = x(t)</span></div><canvas id="trt" height="160"></canvas></div>
+      <div class="pc"><div class="ph"><span class="pt">Overlay — compare</span></div><canvas id="trv" height="160"></canvas><div class="leg"><div class="li"><div class="ll" id="lto" style="background:#d1c4e9"></div>x(t)</div><div class="li"><div class="ll" id="ltt" style="background:#e8568a"></div>y(t)</div></div></div>
+    </div>
+  </div>
+  <div class="callout teal" style="margin-top:1.3rem;"><strong>Try this:</strong> Pick "Square pulse", tick Time Reversal, then slowly increase the Shift slider from 0 to 3. This is exactly what happens to h(t) during convolution's flip-and-slide — you're doing it manually!</div>
+</div>
+</div>
+
+<script>
+const PI=Math.PI,DPR=window.devicePixelRatio||1;
+function rect(t,a,b){return t>=a&&t<=b?1:0;}
+function step(t){return t>=0?1:0;}
+function expf(a,t){return Math.exp(a*t);}
+function sinf(f,t){return Math.sin(2*PI*f*t);}
+function cosf(f,t){return Math.cos(2*PI*f*t);}
+function ev(e,t){try{return Function('t','PI','rect','step','expf','sinf','cosf','"use strict";return('+e+');')(t,PI,rect,step,expf,sinf,cosf)||0;}catch{return NaN;}}
+function lin(a,b,n){const r=[],d=(b-a)/(n-1);for(let i=0;i<n;i++)r.push(a+i*d);return r;}
+function ha(h,a){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+function ic(id,ht){const c=document.getElementById(id),W=c.clientWidth||660;c.width=W*DPR;c.height=(ht||180)*DPR;const ctx=c.getContext('2d');ctx.scale(DPR,DPR);return{ctx,W,H:ht||180};}
+function ax(ctx,W,H,xR,yR){const cx=t=>((t-xR[0])/(xR[1]-xR[0]))*W,cy=v=>H-((v-yR[0])/(yR[1]-yR[0]))*H;
+const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+const axCol=isDark?'rgba(216,234,248,.06)':'rgba(42,26,34,.07)';
+const txtCol=isDark?'rgba(216,234,248,.28)':'rgba(42,26,34,.28)';
+ctx.strokeStyle=axCol;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,cy(0));ctx.lineTo(W,cy(0));ctx.stroke();ctx.beginPath();ctx.moveTo(cx(0),0);ctx.lineTo(cx(0),H);ctx.stroke();ctx.fillStyle=txtCol;ctx.font="9px 'DM Mono'";for(let i=0;i<=5;i++){const v=xR[0]+(xR[1]-xR[0])*i/5;ctx.fillText(v.toFixed(1),cx(v)-8,H-2);}return{cx,cy};}
+function pl(ctx,xs,ys,xR,yR,W,H,col,lw=2){const cx=t=>((t-xR[0])/(xR[1]-xR[0]))*W,cy=v=>H-((v-yR[0])/(yR[1]-yR[0]))*H;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();let s=false;for(let i=0;i<xs.length;i++){const px=cx(xs[i]),py=cy(Math.max(yR[0],Math.min(yR[1],ys[i])));s?ctx.lineTo(px,py):(ctx.moveTo(px,py),s=true);}ctx.stroke();}
+function fl2(ctx,xs,ys,xR,yR,W,H,col){const cx=t=>((t-xR[0])/(xR[1]-xR[0]))*W,cy=v=>H-((v-yR[0])/(yR[1]-yR[0]))*H;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(cx(xs[0]),cy(0));for(let i=0;i<xs.length;i++)ctx.lineTo(cx(xs[i]),cy(Math.max(yR[0],Math.min(yR[1],ys[i]))));ctx.lineTo(cx(xs[xs.length-1]),cy(0));ctx.closePath();ctx.fill();}
+function aY(arr,p=.18){const f=arr.filter(isFinite);if(!f.length)return[-1.5,1.5];const mn=Math.min(...f),mx=Math.max(...f),sp=Math.max(mx-mn,.1);return[mn-sp*p,mx+sp*p];}
+
+// FOURIER
+const FPS=[
+  {n:'Square wave',s:'odd harmonics',fn:(t,T)=>Math.sign(Math.sin(2*PI*t/T)),T:2,info:'Only <strong style="color:var(--text)">odd harmonics</strong> (n=1,3,5…) appear. Coefficients decay as 4/(nπ) — higher harmonics contribute less. As N grows, the sharp corners of the square wave become more defined.'},
+  {n:'Sawtooth wave',s:'all harmonics',fn:(t,T)=>{t=((t%T)+T)%T;return 2*t/T-1;},T:2,info:'All harmonics present, decaying as 2/(nπ). Rich spectrum. Used in music synthesizers — that characteristic "buzzy" sound comes from having every harmonic.'},
+  {n:'Triangle wave',s:'odd, fast decay',fn:(t,T)=>{t=((t%T)+T)%T;return t<T/2?4*t/T-1:3-4*t/T;},T:2,info:'Odd harmonics only, but decaying as 8/(n²π²) — much faster than square wave. No sharp jumps = softer spectrum = a "hollow" sound character.'},
+  {n:'Pulse train',s:'sinc envelope',fn:(t,T)=>{t=((t%T)+T)%T;return t<T*0.25?1:0;},T:2,info:'25% duty cycle. Spectrum follows a sinc envelope — note nulls at every 4th harmonic. Changing duty cycle shifts where the nulls fall.'},
+  {n:'Half-wave rectified',s:'DC + even harmonics',fn:(t,T)=>Math.max(Math.sin(2*PI*t/T),0),T:2,info:'Has a DC component (1/π) plus even harmonics. This is what comes out of a basic AC-to-DC power rectifier circuit.'},
+];
+let fSt={i:0,N:15,custom:false,cE:null,cT:2};
+function buildFP(){const el=document.getElementById('fp');FPS.forEach((p,i)=>{const b=document.createElement('button');b.className='pb'+(i===0?' on':'');b.innerHTML=`<span class="pn">${p.n}</span><span class="ps">${p.s}</span>`;b.onclick=()=>{fSt.i=i;fSt.custom=false;el.querySelectorAll('.pb').forEach((x,j)=>x.classList.toggle('on',j===i));document.getElementById('fT').value=FPS[i].T;document.getElementById('fabt').innerHTML=FPS[i].info;renderF();};el.appendChild(b);});document.getElementById('fabt').innerHTML=FPS[0].info;}
+function onFS(){const n=parseInt(document.getElementById('fsld').value);fSt.N=n;document.getElementById('fsv').textContent=n;document.getElementById('fpill').textContent='N = '+n;document.getElementById('fN').value=n;renderF();}
+function doF(){const e=document.getElementById('fexpr').value.trim();if(!e){document.getElementById('ferr').textContent='Enter an expression.';return;}if(isNaN(ev(e,.3))){document.getElementById('ferr').textContent='Syntax error.';return;}document.getElementById('ferr').textContent='';fSt.cE=e;fSt.custom=true;fSt.cT=parseFloat(document.getElementById('fT').value)||2;fSt.N=parseInt(document.getElementById('fN').value)||15;document.getElementById('fsld').value=fSt.N;document.getElementById('fsv').textContent=fSt.N;document.getElementById('fpill').textContent='N = '+fSt.N;document.getElementById('fp').querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));document.getElementById('fabt').innerHTML='Custom: x(t) = '+e;renderF();}
+function fCoeffs(fn,T,N){const M=1200,dt=T/M,cs=[];for(let n=-N;n<=N;n++){let re=0,im=0;for(let k=0;k<M;k++){const t=k*dt,v=fn(t);re+=v*Math.cos(2*PI*n*t/T)*dt/T;im-=v*Math.sin(2*PI*n*t/T)*dt/T;}cs.push({n,re,im});}return cs;}
+function fSynth(cs,t,T){let v=0;cs.forEach(c=>{v+=c.re*Math.cos(2*PI*c.n*t/T)-c.im*Math.sin(2*PI*c.n*t/T);});return v;}
+function renderF(){
+  const fn=fSt.custom?(t=>ev(fSt.cE,t)):(t=>FPS[fSt.i].fn(t,FPS[fSt.i].T)),T=fSt.custom?fSt.cT:FPS[fSt.i].T,N=fSt.N,cs=fCoeffs(fn,T,N);
+  const ts=lin(-T,2*T,900),ideal=ts.map(fn),approx=ts.map(t=>fSynth(cs,t,T));
+  const c1=document.getElementById('fc1').value,c2=document.getElementById('fc2').value,c3=document.getElementById('fc3').value;
+  document.getElementById('lf1').style.background=c1;document.getElementById('lf2').style.background=ha(c2,.8);
+  {const{ctx,W,H}=ic('fc',185);const yR=aY([...ideal,...approx]);ax(ctx,W,H,[-T,2*T],yR);pl(ctx,ts,ideal,[-T,2*T],yR,W,H,ha(c2,.55),1.5);pl(ctx,ts,approx,[-T,2*T],yR,W,H,c1,2);}
+  {const{ctx,W,H}=ic('fsp',140);const isDark=document.documentElement.getAttribute('data-theme')==='dark';const pos=cs.filter(c=>c.n>=0),mags=pos.map(c=>Math.sqrt(c.re*c.re+c.im*c.im)),mx=Math.max(...mags,.01),maxF=N/T;ctx.strokeStyle=isDark?'rgba(216,234,248,.06)':'rgba(42,26,34,.06)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,H-16);ctx.lineTo(W,H-16);ctx.stroke();const bw=Math.max(2,(W/(N+2))*.52);pos.forEach((c,i)=>{const x=((c.n/T)/maxF)*(W-14)+7,bh=(mags[i]/mx)*(H-26);ctx.fillStyle=ha(c3,.22+.78*(mags[i]/mx));ctx.fillRect(x-bw/2,H-16-bh,bw,bh);});ctx.fillStyle=isDark?'rgba(216,234,248,.28)':'rgba(42,26,34,.32)';ctx.font="9px 'DM Mono'";for(let i=0;i<=4;i++){const f=(i/4)*maxF;ctx.fillText(f.toFixed(1),((f/maxF)*(W-14)+7)-8,H-3);}ctx.fillText('Hz',W-18,H-3);}
+  {const{ctx,W,H}=ic('fph',110);const isDark=document.documentElement.getAttribute('data-theme')==='dark';const pos=cs.filter(c=>c.n>0&&(Math.abs(c.re)+Math.abs(c.im))>.002),maxF=N/T,cy0=H/2;ctx.strokeStyle=isDark?'rgba(216,234,248,.06)':'rgba(42,26,34,.06)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,cy0);ctx.lineTo(W,cy0);ctx.stroke();const bw=Math.max(2,(W/(pos.length+2))*.42);pos.forEach(c=>{const ph=Math.atan2(c.im,c.re)*180/PI,x=((c.n/T)/maxF)*(W-14)+7,bh=(Math.abs(ph)/180)*(cy0-7);ctx.fillStyle=ha(c3,.5);if(ph>=0)ctx.fillRect(x-bw/2,cy0-bh,bw,bh);else ctx.fillRect(x-bw/2,cy0,bw,bh);});ctx.fillStyle=isDark?'rgba(216,234,248,.28)':'rgba(42,26,34,.28)';ctx.font="9px 'DM Mono'";ctx.fillText('+180°',2,11);ctx.fillText('−180°',2,H-2);}
+}
+
+// CONVOLUTION
+const CPS=[
+  {n:'Rect ∗ Rect',s:'triangle output',xE:'+(t>=0)*(t<=2)',hE:'+(t>=0)*(t<=2)',t0:-1,t1:7},
+  {n:'Rect ∗ Exp decay',s:'classic LTI',xE:'+(t>=0)*(t<=2)',hE:'Math.exp(-1.5*t)*(t>=0)',t0:-1,t1:7},
+  {n:'Sine ∗ Exp decay',s:'oscillating decay',xE:'Math.sin(2*PI*t)*(t>=0)*(t<=3)',hE:'Math.exp(-0.8*t)*(t>=0)',t0:-1,t1:8},
+  {n:'Step ∗ Exp decay',s:'step response',xE:'+(t>=0)',hE:'Math.exp(-t)*(t>=0)',t0:-1,t1:6},
+  {n:'Gaussian ∗ Rect',s:'smoothed pulse',xE:'Math.exp(-2*t*t)',hE:'+(t>=-0.5)*(t<=0.5)',t0:-4,t1:4},
+];
+const CH=['<strong>Step 1.</strong> x(t) is your input signal. h(t) is the impulse response — how the system reacts to a single perfect spike. Both are plotted below.','<strong>Step 2 — Flip h(τ).</strong> We reverse h in time: h(τ) → h(−τ). Why? Because convolution measures how much two signals "overlap" — flipping lets us slide one across the other and measure overlap at each position.','<strong>Step 3 — Slide &amp; multiply.</strong> Move n₀ with the slider. At each position, h(n₀−τ) lines up differently with x(τ). The yellow area (their product) shows the overlap. Total area = one output value y(n₀).','<strong>Step 4 — The full output y(t).</strong> Repeat step 3 for every possible n₀ — this traces out the full output y(t) in the bottom plot. Notice it\'s always smoother and longer than either input alone.'];
+let cSt={xs:[],hs:[],ys:[],ts:[],tc:[],dt:.004,si:30,xE:'',hE:'',t0:-1,t1:7,N:2000};
+function buildCP(){const el=document.getElementById('cp');CPS.forEach((p,i)=>{const b=document.createElement('button');b.className='pb'+(i===0?' on':'');b.innerHTML=`<span class="pn">${p.n}</span><span class="ps">${p.s}</span>`;b.onclick=()=>{el.querySelectorAll('.pb').forEach((x,j)=>x.classList.toggle('on',j===i));document.getElementById('cx').value=p.xE;document.getElementById('ch').value=p.hE;document.getElementById('ct0').value=p.t0;document.getElementById('ct1').value=p.t1;doC();};el.appendChild(b);});}
+function doC(){const xE=document.getElementById('cx').value.trim(),hE=document.getElementById('ch').value.trim(),t0=parseFloat(document.getElementById('ct0').value)||-1,t1=parseFloat(document.getElementById('ct1').value)||7;document.getElementById('cerr').textContent='';if(!xE||!hE){document.getElementById('cerr').textContent='Enter both.';return;}if(isNaN(ev(xE,.5))||isNaN(ev(hE,.5))){document.getElementById('cerr').textContent='Syntax error.';return;}const N=2000,dt=(t1-t0)/N,ts=lin(t0,t1,N),xs=ts.map(t=>ev(xE,t)),hs=ts.map(t=>ev(hE,t)),L=2*N-1,ys=new Float64Array(L);for(let n=0;n<N;n++)for(let k=0;k<N;k++)ys[n+k]+=xs[n]*hs[k]*dt;const tc=lin(2*t0,2*t1,L);cSt={xs,hs,ys:Array.from(ys),ts,tc,dt,N,t0,t1,xE,hE,si:Math.floor(N*.3)};const sl=document.getElementById('csld');sl.min=0;sl.max=N-1;sl.value=cSt.si;const sv=ts[cSt.si].toFixed(2);document.getElementById('csv').textContent=sv;document.getElementById('cpill').textContent='n₀ = '+sv;rdC();}
+function onCS(){const i=parseInt(document.getElementById('csld').value);cSt.si=i;const sv=(cSt.ts[i]||0).toFixed(2);document.getElementById('csv').textContent=sv;document.getElementById('cpill').textContent='n₀ = '+sv;drawCSV();}
+function rdC(){const cx=document.getElementById('ccx').value,ch=document.getElementById('cch').value,cy=document.getElementById('ccy').value;document.getElementById('lcx').style.background=cx;document.getElementById('lch').style.background=ch;document.getElementById('lcy').style.background=cy;document.getElementById('lsx').style.background=cx;document.getElementById('lsh').style.background=ch;drawCXH();drawCSV();drawCY();}
+function drawCXH(){if(!cSt.ts.length)return;const{xs,hs,ts,t0,t1}=cSt,{ctx,W,H}=ic('cxh',140),yR=aY([...xs,...hs]),cx=document.getElementById('ccx').value,ch=document.getElementById('cch').value;ax(ctx,W,H,[t0,t1],yR);fl2(ctx,ts,xs,[t0,t1],yR,W,H,ha(cx,.1));pl(ctx,ts,xs,[t0,t1],yR,W,H,cx,2);fl2(ctx,ts,hs,[t0,t1],yR,W,H,ha(ch,.08));pl(ctx,ts,hs,[t0,t1],yR,W,H,ch,2);}
+function drawCSV(){if(!cSt.ts.length)return;const{xs,ts,t0,t1,hE,dt,si}=cSt,n0=ts[si]||0,ch=document.getElementById('cch').value,cx=document.getElementById('ccx').value,cp=document.getElementById('ccp').value,hF=ts.map(tau=>ev(hE,n0-tau)),prod=xs.map((x,i)=>x*hF[i]),yR=aY([...xs,...hF,...prod]),{ctx,W,H}=ic('csv2',150);ax(ctx,W,H,[t0,t1],yR);fl2(ctx,ts,prod,[t0,t1],yR,W,H,ha(cp,.28));pl(ctx,ts,prod,[t0,t1],yR,W,H,ha(cp,.7),1.5);pl(ctx,ts,xs,[t0,t1],yR,W,H,cx,2);pl(ctx,ts,hF,[t0,t1],yR,W,H,ch,2);const sv=(prod.reduce((a,b)=>a+b,0)*dt).toFixed(3);ctx.fillStyle=ha(cp,.95);ctx.font="bold 10px 'DM Mono'";ctx.fillText('y('+n0.toFixed(2)+') \u2248 '+sv,7,13);}
+function drawCY(){if(!cSt.ys.length)return;const{ys,tc}=cSt,cy=document.getElementById('ccy').value,{ctx,W,H}=ic('cy',140),tR=[tc[0],tc[tc.length-1]],yR=aY(ys);ax(ctx,W,H,tR,yR);fl2(ctx,tc,ys,tR,yR,W,H,ha(cy,.1));pl(ctx,tc,ys,tR,yR,W,H,cy,2.5);}
+function cStp(i){document.querySelectorAll('#csteps .st').forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('chint').innerHTML=CH[i];}
+
+// TRANSFORMS
+const TRP=[
+  {n:'Sine wave',s:'sin(2πt)',fn:t=>Math.sin(2*PI*t)},
+  {n:'Square pulse',s:'rect[0,1]',fn:t=>rect(t,0,1)},
+  {n:'Gaussian',s:'e^(−2t²)',fn:t=>Math.exp(-2*t*t)},
+  {n:'Ramp',s:'t·u(t)',fn:t=>t*(t>=0?1:0)},
+  {n:'Sawtooth',s:'periodic',fn:t=>{const tt=((t%1)+1)%1;return 2*tt-1;}},
+];
+let trSt={i:0,custom:false,cFn:null};
+function buildTrP(){const el=document.getElementById('trp');TRP.forEach((p,i)=>{const b=document.createElement('button');b.className='pb'+(i===0?' on':'');b.innerHTML=`<span class="pn">${p.n}</span><span class="ps">${p.s}</span>`;b.onclick=()=>{trSt.i=i;trSt.custom=false;el.querySelectorAll('.pb').forEach((x,j)=>x.classList.toggle('on',j===i));renderTr();};el.appendChild(b);});}
+function doTrC(){const e=document.getElementById('trexpr').value.trim();if(!e)return;if(isNaN(ev(e,0))){alert('Syntax error');return;}trSt.custom=true;trSt.cFn=t=>ev(e,t);document.getElementById('trp').querySelectorAll('.pb').forEach(b=>b.classList.remove('on'));renderTr();}
+function renderTr(){
+  const sh=parseFloat(document.getElementById('trsh').value)||0,am=parseFloat(document.getElementById('tram').value)||1,sc=parseFloat(document.getElementById('trsc').value)||1,rev=document.getElementById('trrev').checked;
+  document.getElementById('trshv').textContent=sh.toFixed(1);document.getElementById('tramv').textContent=am.toFixed(1);document.getElementById('trscv').textContent=sc.toFixed(2);
+  const base=trSt.custom?trSt.cFn:TRP[trSt.i].fn,tFn=t=>am*base(sc*(rev?-t:t)-sh);
+  const pts=[];if(Math.abs(am-1)>.01)pts.push(am.toFixed(1)+'\u00b7');pts.push('x(');if(Math.abs(sc-1)>.01)pts.push(sc.toFixed(2)+'\u00b7');if(rev)pts.push('\u2212');pts.push('t');if(Math.abs(sh)>.01)pts.push(' '+(sh>=0?'\u2212':'+')+Math.abs(sh).toFixed(1));pts.push(')');
+  const eq=pts.join('');document.getElementById('trpill').textContent='y = '+eq;document.getElementById('treq').textContent='y(t) = '+eq;
+  const ts=lin(-5,5,900),orig=ts.map(base),trans=ts.map(tFn),yR=aY([...orig,...trans]);
+  const c1=document.getElementById('tc1').value,c2=document.getElementById('tc2').value;
+  document.getElementById('lto').style.background=c1;document.getElementById('ltt').style.background=c2;
+  {const{ctx,W,H}=ic('tro',160);ax(ctx,W,H,[-5,5],yR);fl2(ctx,ts,orig,[-5,5],yR,W,H,ha(c1,.15));pl(ctx,ts,orig,[-5,5],yR,W,H,c1,2);}
+  {const{ctx,W,H}=ic('trt',160);ax(ctx,W,H,[-5,5],yR);fl2(ctx,ts,trans,[-5,5],yR,W,H,ha(c2,.12));pl(ctx,ts,trans,[-5,5],yR,W,H,c2,2);}
+  {const{ctx,W,H}=ic('trv',160);ax(ctx,W,H,[-5,5],yR);pl(ctx,ts,orig,[-5,5],yR,W,H,ha(c1,.5),1.5);pl(ctx,ts,trans,[-5,5],yR,W,H,c2,2);}
+}
+
+// THEME
+function toggleTheme(){const html=document.documentElement,dark=html.getAttribute('data-theme')==='dark';html.setAttribute('data-theme',dark?'light':'dark');document.getElementById('theme-label').textContent=dark?'Dark mode':'Light mode';localStorage.setItem('sse-theme',dark?'light':'dark');const act=document.querySelector('.page.active').id.replace('page-','');if(act==='fourier')renderF();else if(act==='convolution')rdC();else if(act==='transforms')renderTr();}
+(function(){const saved=localStorage.getItem('sse-theme')||'light';document.documentElement.setAttribute('data-theme',saved);document.addEventListener('DOMContentLoaded',()=>{const lbl=document.getElementById('theme-label');if(lbl)lbl.textContent=saved==='dark'?'Light mode':'Dark mode';});})();
+
+// NAV
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');const tabs=['home','fourier','convolution','transforms'];document.querySelectorAll('.tab')[tabs.indexOf(id)].classList.add('active');window.scrollTo(0,0);if(id==='fourier')renderF();if(id==='transforms')renderTr();if(id==='convolution'){if(!cSt.ts.length){document.getElementById('cx').value=CPS[1].xE;document.getElementById('ch').value=CPS[1].hE;document.getElementById('ct0').value=CPS[1].t0;document.getElementById('ct1').value=CPS[1].t1;doC();}else rdC();}}
+
+// INIT
+buildFP();buildCP();buildTrP();
+document.getElementById('cx').value=CPS[1].xE;document.getElementById('ch').value=CPS[1].hE;
+document.getElementById('ct0').value=CPS[1].t0;document.getElementById('ct1').value=CPS[1].t1;
+renderF();renderTr();
+window.addEventListener('resize',()=>{const a=document.querySelector('.page.active').id.replace('page-','');if(a==='fourier')renderF();else if(a==='convolution')rdC();else if(a==='transforms')renderTr();});
+</script>
+</body>
+</html>
